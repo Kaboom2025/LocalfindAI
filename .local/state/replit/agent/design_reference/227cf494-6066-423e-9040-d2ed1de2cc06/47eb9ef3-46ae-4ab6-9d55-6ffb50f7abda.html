@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalAI - Discover Places with Natural Language</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'roboto': ['Roboto', 'sans-serif'],
+                },
+                colors: {
+                    'google-blue': '#4285F4',
+                    'google-green': '#34A853',
+                    'google-red': '#EA4335',
+                    'google-yellow': '#FBBC04',
+                    'google-grey': '#202124',
+                    'google-light-grey': '#5F6368',
+                }
+            }
+        }
+    };
+    </script>
+</head>
+<body class="font-roboto bg-gray-50 overflow-hidden">
+
+<!-- @COMPONENT: AppContainer [main application wrapper] -->
+<div class="relative h-screen w-full">
+    
+    <!-- @COMPONENT: Header [top navigation and branding] -->
+    <header class="absolute top-0 left-0 right-0 z-30 bg-white shadow-sm border-b border-gray-200">
+        <div class="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-google-blue rounded-lg flex items-center justify-center">
+                    <i class="fas fa-map-marker-alt text-white text-sm"></i>
+                </div>
+                <h1 class="text-xl font-medium text-google-grey">LocalAI</h1>
+            </div>
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#" class="text-google-light-grey hover:text-google-grey transition-colors">About</a>
+                <a href="#" class="text-google-light-grey hover:text-google-grey transition-colors">Help</a>
+                <button class="bg-google-blue text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                    Sign In
+                </button>
+            </nav>
+            <button class="md:hidden text-google-light-grey">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- @COMPONENT: SearchPanel [floating search interface] -->
+    <div class="absolute top-20 left-4 right-4 md:left-8 md:right-auto md:w-96 z-20">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+            <!-- Search Bar -->
+            <div class="p-4">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-google-light-grey"></i>
+                    <input 
+                        type="text" 
+                        placeholder="Find 'bakeries that sell gluten free' near you..."
+                        class="w-full pl-12 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-google-blue focus:border-transparent text-google-grey"
+                        data-bind="searchQuery"
+                        data-mock="true"
+                    >
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-google-light-grey hover:text-google-blue transition-colors">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+                
+                <!-- Search Suggestions -->
+                <div class="mt-3 space-y-2" data-mock="true">
+                    <div class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors">
+                        <i class="fas fa-clock text-google-light-grey text-sm"></i>
+                        <span class="text-google-grey text-sm">coffee shops with wifi open late</span>
+                    </div>
+                    <div class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors">
+                        <i class="fas fa-clock text-google-light-grey text-sm"></i>
+                        <span class="text-google-grey text-sm">restaurants with outdoor seating</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Filters -->
+            <div class="px-4 pb-4">
+                <div class="flex flex-wrap gap-2">
+                    <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-google-grey transition-colors">
+                        <i class="fas fa-utensils mr-1"></i>
+                        Restaurants
+                    </button>
+                    <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-google-grey transition-colors">
+                        <i class="fas fa-coffee mr-1"></i>
+                        Coffee
+                    </button>
+                    <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-google-grey transition-colors">
+                        <i class="fas fa-shopping-bag mr-1"></i>
+                        Shopping
+                    </button>
+                    <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-google-grey transition-colors">
+                        <i class="fas fa-gas-pump mr-1"></i>
+                        Gas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- @COMPONENT: MapInterface [main map display] -->
+    <div class="absolute inset-0 pt-16">
+        <!-- Map Container (Placeholder for Google Maps) -->
+        <div id="map" class="w-full h-full bg-gray-100 relative">
+            <!-- Map placeholder background -->
+            <!-- A bird's eye view of a busy city intersection with buildings and streets -->
+            <div 
+                class="w-full h-full bg-cover bg-center relative"
+                style="background-image: url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&h=800');"
+            >
+                <!-- Semi-transparent overlay for readability -->
+                <div class="absolute inset-0 bg-white bg-opacity-30"></div>
+                
+                <!-- Map Pins -->
+                <!-- @MAP: businessResults.map(business => ( -->
+                <div class="absolute top-1/4 left-1/3 transform -translate-x-1/2 -translate-y-1/2">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-google-yellow border-4 border-white rounded-full shadow-lg cursor-pointer hover:scale-110 transition-transform flex items-center justify-center">
+                            <i class="fas fa-bread-slice text-google-grey text-xs"></i>
+                        </div>
+                        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-google-yellow border-2 border-white rounded-full"></div>
+                    </div>
+                </div>
+
+                <div class="absolute top-2/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-google-red border-4 border-white rounded-full shadow-lg cursor-pointer hover:scale-110 transition-transform flex items-center justify-center">
+                            <i class="fas fa-utensils text-white text-xs"></i>
+                        </div>
+                        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-google-red border-2 border-white rounded-full"></div>
+                    </div>
+                </div>
+
+                <div class="absolute top-1/2 right-1/4 transform -translate-x-1/2 -translate-y-1/2">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-google-green border-4 border-white rounded-full shadow-lg cursor-pointer hover:scale-110 transition-transform flex items-center justify-center">
+                            <i class="fas fa-coffee text-white text-xs"></i>
+                        </div>
+                        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-google-green border-2 border-white rounded-full"></div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </div>
+
+        <!-- Map Controls -->
+        <div class="absolute bottom-6 right-4 flex flex-col space-y-2">
+            <button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center hover:shadow-xl transition-shadow">
+                <i class="fas fa-plus text-google-light-grey"></i>
+            </button>
+            <button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center hover:shadow-xl transition-shadow">
+                <i class="fas fa-minus text-google-light-grey"></i>
+            </button>
+            <button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center hover:shadow-xl transition-shadow">
+                <i class="fas fa-location-arrow text-google-blue"></i>
+            </button>
+        </div>
+
+        <!-- Layer Toggle -->
+        <div class="absolute top-6 right-4">
+            <button class="bg-white px-3 py-2 rounded-lg shadow-lg text-sm text-google-grey hover:shadow-xl transition-shadow">
+                <i class="fas fa-layer-group mr-2"></i>
+                Layers
+            </button>
+        </div>
+    </div>
+
+    <!-- @COMPONENT: ResultsPanel [business results sidebar - mobile bottom sheet] -->
+    <div class="absolute bottom-0 left-0 right-0 md:top-20 md:right-4 md:left-auto md:w-80 md:bottom-6 z-10">
+        <div class="bg-white rounded-t-xl md:rounded-xl shadow-lg border border-gray-200 max-h-96 md:max-h-full overflow-y-auto">
+            <!-- Results Header -->
+            <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                <h2 class="text-lg font-medium text-google-grey" data-bind="resultCount">3 Results Found</h2>
+                <button class="text-google-light-grey hover:text-google-grey transition-colors">
+                    <i class="fas fa-filter"></i>
+                </button>
+            </div>
+
+            <!-- Results List -->
+            <div class="divide-y divide-gray-200" data-mock="true">
+                <!-- @MAP: businessResults.map(business => ( -->
+                <!-- Business Result Card 1 -->
+                <div class="p-4 hover:bg-gray-50 cursor-pointer transition-colors">
+                    <div class="flex space-x-3">
+                        <!-- A cozy neighborhood bakery storefront with large windows displaying fresh bread and pastries -->
+                        <img 
+                            src="https://pixabay.com/get/gf4427eab74d4043b9e030bed49fb9f3fe53bee1685711ab2eddc9ba8c0c3517ce043b77670832e87ec9ffbbf6eb0a78bf479018ba510472da90cd47b10993f09_1280.jpg" 
+                            alt="Gluten-Free Bakery storefront" 
+                            class="w-16 h-16 rounded-lg object-cover"
+                            data-mock-image="true"
+                        >
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="font-medium text-google-grey" data-bind="business.name">Sunshine Gluten-Free Bakery</h3>
+                                    <p class="text-sm text-google-light-grey mt-1" data-bind="business.description">Specializes in gluten-free breads, pastries, and custom cakes</p>
+                                </div>
+                                <div class="flex items-center space-x-1 ml-2">
+                                    <i class="fas fa-star text-google-yellow text-xs"></i>
+                                    <span class="text-sm text-google-light-grey" data-bind="business.rating">4.8</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center space-x-4 text-xs text-google-light-grey">
+                                    <span data-bind="business.distance">0.3 mi</span>
+                                    <span data-bind="business.price">$$</span>
+                                    <span class="text-google-green" data-bind="business.status">Open now</span>
+                                </div>
+                                <button class="text-google-blue hover:underline text-xs">
+                                    Directions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Result Card 2 -->
+                <div class="p-4 hover:bg-gray-50 cursor-pointer transition-colors">
+                    <div class="flex space-x-3">
+                        <!-- A modern restaurant exterior with outdoor dining setup and contemporary architecture -->
+                        <img 
+                            src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                            alt="Modern restaurant with outdoor seating" 
+                            class="w-16 h-16 rounded-lg object-cover"
+                            data-mock-image="true"
+                        >
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="font-medium text-google-grey" data-bind="business.name">Green Leaf Bistro</h3>
+                                    <p class="text-sm text-google-light-grey mt-1" data-bind="business.description">Farm-to-table restaurant with extensive gluten-free menu</p>
+                                </div>
+                                <div class="flex items-center space-x-1 ml-2">
+                                    <i class="fas fa-star text-google-yellow text-xs"></i>
+                                    <span class="text-sm text-google-light-grey" data-bind="business.rating">4.6</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center space-x-4 text-xs text-google-light-grey">
+                                    <span data-bind="business.distance">0.7 mi</span>
+                                    <span data-bind="business.price">$$$</span>
+                                    <span class="text-google-green" data-bind="business.status">Open now</span>
+                                </div>
+                                <button class="text-google-blue hover:underline text-xs">
+                                    Directions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Result Card 3 -->
+                <div class="p-4 hover:bg-gray-50 cursor-pointer transition-colors">
+                    <div class="flex space-x-3">
+                        <!-- A trendy coffee shop interior with modern fixtures and display case showing various pastries -->
+                        <img 
+                            src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                            alt="Trendy coffee shop with pastry display" 
+                            class="w-16 h-16 rounded-lg object-cover"
+                            data-mock-image="true"
+                        >
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="font-medium text-google-grey" data-bind="business.name">Brew & Bite Cafe</h3>
+                                    <p class="text-sm text-google-light-grey mt-1" data-bind="business.description">Coffee shop featuring gluten-free pastries and light bites</p>
+                                </div>
+                                <div class="flex items-center space-x-1 ml-2">
+                                    <i class="fas fa-star text-google-yellow text-xs"></i>
+                                    <span class="text-sm text-google-light-grey" data-bind="business.rating">4.4</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center space-x-4 text-xs text-google-light-grey">
+                                    <span data-bind="business.distance">1.2 mi</span>
+                                    <span data-bind="business.price">$$</span>
+                                    <span class="text-google-red" data-bind="business.status">Closes 6pm</span>
+                                </div>
+                                <button class="text-google-blue hover:underline text-xs">
+                                    Directions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+
+            <!-- View All Results -->
+            <div class="p-4 border-t border-gray-200">
+                <button class="w-full text-center text-google-blue hover:underline text-sm font-medium">
+                    View All Results
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- @COMPONENT: LoadingOverlay [search loading state] -->
+    <!-- @STATE: isLoading:boolean = false -->
+    <div class="hidden absolute inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center" id="loadingOverlay">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-3">
+            <div class="animate-spin rounded-full h-6 w-6 border-2 border-google-blue border-t-transparent"></div>
+            <span class="text-google-grey">Finding places for you...</span>
+        </div>
+    </div>
+
+</div>
+<!-- @END_COMPONENT: AppContainer -->
+
+<script>
+(function() {
+    // TODO: Implement Google Maps JavaScript API integration
+    // TODO: Implement OpenAI API for natural language processing
+    // TODO: Implement geolocation API for user positioning
+    // TODO: Implement web search integration for business data
+    // TODO: Add proper error handling for API failures
+    // TODO: Implement state management for search operations
+
+    // Mock interaction handlers for demonstration
+    const searchInput = document.querySelector('input[data-bind="searchQuery"]');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    
+    // Demo search functionality
+    if (searchInput) {
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // Show loading state
+                loadingOverlay.classList.remove('hidden');
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                    // TODO: Display actual search results from API
+                }, 2000);
+            }
+        });
+    }
+
+    // Mock map pin interactions
+    document.querySelectorAll('.w-10.h-10.rounded-full').forEach(pin => {
+        pin.addEventListener('click', function() {
+            // TODO: Show business details popup
+            console.log('Pin clicked - show business details');
+        });
+    });
+
+    // Mock geolocation
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            // TODO: Update map center to user location
+            console.log('User location:', position.coords.latitude, position.coords.longitude);
+        });
+    }
+})();
+</script>
+
+</body>
+</html>

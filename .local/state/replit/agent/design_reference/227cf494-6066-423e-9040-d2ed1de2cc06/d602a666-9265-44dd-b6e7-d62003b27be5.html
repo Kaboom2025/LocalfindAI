@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalFind AI - Discover Places with Natural Language</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'google-blue': '#4285F4',
+                        'google-green': '#34A853',
+                        'google-red': '#EA4335',
+                        'google-yellow': '#FBBC04',
+                        'google-grey': '#202124'
+                    },
+                    fontFamily: {
+                        'roboto': ['Roboto', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="font-roboto bg-gray-50 text-google-grey">
+    <!-- @COMPONENT: AppHeader -->
+    <header class="bg-white shadow-sm border-b border-gray-200 relative z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="material-icons text-google-blue text-2xl">place</span>
+                        <h1 class="text-xl font-medium text-google-grey">LocalFind AI</h1>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <button class="text-google-grey hover:text-google-blue transition-colors">
+                        <span class="material-icons">account_circle</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: AppHeader -->
+
+    <!-- @COMPONENT: SearchSection -->
+    <div class="bg-white shadow-sm relative z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="max-w-2xl mx-auto">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <span class="material-icons text-gray-400">search</span>
+                    </div>
+                    <input 
+                        type="text" 
+                        placeholder="Try: bakeries that sell gluten free near me" 
+                        class="w-full pl-12 pr-12 py-4 text-lg border border-gray-300 rounded-full shadow-sm focus:ring-2 focus:ring-google-blue focus:border-transparent transition-all duration-200"
+                        data-bind="searchQuery"
+                        data-event="keydown:handleSearchKeyDown"
+                    />
+                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                        <button 
+                            class="bg-google-blue hover:bg-blue-600 text-white p-2 rounded-full transition-colors duration-200"
+                            data-event="click:handleSearch"
+                        >
+                            <span class="material-icons text-sm">arrow_forward</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- @STATE: searchLoading:boolean = false -->
+                <div class="mt-2 text-sm text-gray-600 text-center" data-mock="true">
+                    Powered by AI for natural language business discovery
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SearchSection -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="flex-1 relative">
+        <div class="h-screen flex">
+            
+            <!-- @COMPONENT: ResultsPanel -->
+            <div class="w-full md:w-96 bg-white border-r border-gray-200 flex flex-col overflow-hidden">
+                <!-- Search Results Header -->
+                <div class="p-4 border-b border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-medium text-google-grey" data-bind="resultsCount">
+                            <span data-mock="true">12 results</span> for "<span data-bind="searchQuery" data-mock="true">bakeries that sell gluten free</span>"
+                        </h2>
+                        <button class="md:hidden p-2 hover:bg-gray-100 rounded-lg">
+                            <span class="material-icons">map</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-4 mt-2 text-sm text-gray-600">
+                        <span class="flex items-center space-x-1">
+                            <span class="material-icons text-google-green text-sm">location_on</span>
+                            <span data-bind="userLocation" data-mock="true">San Francisco, CA</span>
+                        </span>
+                        <span>•</span>
+                        <span data-mock="true">Within 5 miles</span>
+                    </div>
+                </div>
+
+                <!-- Results List -->
+                <div class="flex-1 overflow-y-auto">
+                    <!-- @MAP: searchResults.map(result => ( -->
+                    
+                    <!-- Business Result 1 -->
+                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors" data-event="click:selectBusiness" data-implementation="Center map on business location">
+                        <div class="flex space-x-3">
+                            <!-- A cozy bakery storefront with warm lighting and freshly baked goods in window display -->
+                            <img src="https://pixabay.com/get/g0092b65c04d5cb321909d51c232de281ab2c6d05b283eb38a51eab4c377493b5975b5e380478f84f38e27f2ebfb6be2d919f41af2d5ab3fbc2d3a3a0d473d3d4_1280.jpg" alt="Bakery storefront" class="w-16 h-12 object-cover rounded-lg" />
+                            <div class="flex-1">
+                                <h3 class="font-medium text-google-grey" data-bind="business.name" data-mock="true">Flour Power Bakery</h3>
+                                <div class="flex items-center space-x-1 mt-1">
+                                    <div class="flex text-google-yellow">
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star_half</span>
+                                    </div>
+                                    <span class="text-sm text-gray-600" data-bind="business.rating" data-mock="true">4.5 (124 reviews)</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="business.description" data-mock="true">Artisanal bakery specializing in gluten-free breads and pastries</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">place</span>
+                                        <span data-bind="business.distance" data-mock="true">0.3 mi</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">schedule</span>
+                                        <span data-bind="business.status" data-mock="true">Open until 7 PM</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">attach_money</span>
+                                        <span data-bind="business.priceLevel" data-mock="true">$$</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Result 2 -->
+                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors" data-event="click:selectBusiness">
+                        <div class="flex space-x-3">
+                            <!-- Modern bakery interior with glass displays showcasing various pastries and cakes -->
+                            <img src="https://pixabay.com/get/gbe55792d0e4557060eea0a00561a5196ba887fd9eae76a5a6be8077c0157a8a8314f4b6924a0669f71d933ebcfe0aaba72980b199bfb4b009172e6bc6bf469d1_1280.jpg" alt="Modern bakery interior" class="w-16 h-12 object-cover rounded-lg" />
+                            <div class="flex-1">
+                                <h3 class="font-medium text-google-grey" data-mock="true">Sweet Alternatives</h3>
+                                <div class="flex items-center space-x-1 mt-1">
+                                    <div class="flex text-google-yellow">
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star_border</span>
+                                    </div>
+                                    <span class="text-sm text-gray-600" data-mock="true">4.2 (87 reviews)</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1" data-mock="true">100% gluten-free bakery with vegan options</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">place</span>
+                                        <span data-mock="true">0.7 mi</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">schedule</span>
+                                        <span data-mock="true">Open until 6 PM</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">attach_money</span>
+                                        <span data-mock="true">$$$</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Result 3 -->
+                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors" data-event="click:selectBusiness">
+                        <div class="flex space-x-3">
+                            <!-- Traditional European-style bakery with wooden shelves and rustic bread displays -->
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=80" alt="Traditional European bakery" class="w-16 h-12 object-cover rounded-lg" />
+                            <div class="flex-1">
+                                <h3 class="font-medium text-google-grey" data-mock="true">Breadcraft Artisan Bakery</h3>
+                                <div class="flex items-center space-x-1 mt-1">
+                                    <div class="flex text-google-yellow">
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                    </div>
+                                    <span class="text-sm text-gray-600" data-mock="true">4.8 (203 reviews)</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1" data-mock="true">Award-winning sourdough with certified gluten-free options</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">place</span>
+                                        <span data-mock="true">1.2 mi</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">schedule</span>
+                                        <span data-mock="true">Open until 8 PM</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">attach_money</span>
+                                        <span data-mock="true">$$</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Result 4 -->
+                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors" data-event="click:selectBusiness">
+                        <div class="flex space-x-3">
+                            <!-- Contemporary bakery cafe with customers enjoying coffee and pastries -->
+                            <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=80" alt="Contemporary bakery cafe" class="w-16 h-12 object-cover rounded-lg" />
+                            <div class="flex-1">
+                                <h3 class="font-medium text-google-grey" data-mock="true">Morning Glory Cafe & Bakery</h3>
+                                <div class="flex items-center space-x-1 mt-1">
+                                    <div class="flex text-google-yellow">
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star</span>
+                                        <span class="material-icons text-sm">star_border</span>
+                                    </div>
+                                    <span class="text-sm text-gray-600" data-mock="true">4.1 (156 reviews)</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1" data-mock="true">Fresh baked goods daily with gluten-free muffins and cookies</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">place</span>
+                                        <span data-mock="true">1.8 mi</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">schedule</span>
+                                        <span data-mock="true">Closes at 5 PM</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">attach_money</span>
+                                        <span data-mock="true">$</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- @END_MAP )) -->
+
+                    <!-- Load More Button -->
+                    <div class="p-4 text-center border-b border-gray-100">
+                        <button class="text-google-blue hover:text-blue-600 font-medium text-sm" data-event="click:loadMoreResults">
+                            Show more results
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ResultsPanel -->
+
+            <!-- @COMPONENT: MapPanel -->
+            <div class="hidden md:flex flex-1 relative">
+                <!-- Map Container -->
+                <div id="map" class="w-full h-full relative">
+                    <!-- Google Maps will be initialized here -->
+                    <!-- @FUNCTIONALITY: Initialize Google Maps JavaScript API with business location pins -->
+                    <div class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500">
+                        <!-- Interactive map visualization with search interface elements -->
+                        <img src="https://pixabay.com/get/g7ef7f5062f0b540486f8970a6c1111f02206ce149348775d2a32bc73a74793677a16a8c80cc1fdd4a55e351e886dc71f32699551555d0e1327d00aa570371661_1280.jpg" alt="Interactive map interface" class="w-full h-full object-cover" />
+                    </div>
+                    
+                    <!-- Map Controls Overlay -->
+                    <div class="absolute top-4 right-4 space-y-2">
+                        <button class="bg-white hover:bg-gray-50 shadow-lg rounded-lg p-3 transition-colors" data-event="click:getCurrentLocation">
+                            <span class="material-icons text-google-blue">my_location</span>
+                        </button>
+                        <button class="bg-white hover:bg-gray-50 shadow-lg rounded-lg p-3 transition-colors" data-event="click:zoomIn">
+                            <span class="material-icons text-google-grey">zoom_in</span>
+                        </button>
+                        <button class="bg-white hover:bg-gray-50 shadow-lg rounded-lg p-3 transition-colors" data-event="click:zoomOut">
+                            <span class="material-icons text-google-grey">zoom_out</span>
+                        </button>
+                    </div>
+
+                    <!-- Selected Business Info Card -->
+                    <div class="absolute bottom-4 left-4 right-4 bg-white shadow-xl rounded-lg p-4 hidden" id="selectedBusinessCard" data-implementation="Show when business is selected from list or map pin">
+                        <div class="flex items-start space-x-3">
+                            <img src="https://pixabay.com/get/ge95483a76c834a444773be8e388e701fd585403cb4d0c9a5468528ec064dc208a6b166fd58cf5675eb82063f8f0359db752fd9396b1a97b692175d44b0c54afa_1280.jpg" alt="Selected business" class="w-16 h-12 object-cover rounded-lg" />
+                            <div class="flex-1">
+                                <h3 class="font-medium text-google-grey" data-bind="selectedBusiness.name" data-mock="true">Flour Power Bakery</h3>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="selectedBusiness.address" data-mock="true">123 Baker Street, San Francisco, CA</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">schedule</span>
+                                        <span data-mock="true">Open until 7 PM</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <span class="material-icons text-xs">phone</span>
+                                        <span data-mock="true">(415) 555-0123</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <button class="text-google-blue hover:text-blue-600 p-1" data-event="click:closeBusinessCard">
+                                <span class="material-icons text-lg">close</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: MapPanel -->
+
+        </div>
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: LoadingOverlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" data-state="loading">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-3">
+            <div class="animate-spin rounded-full h-6 w-6 border-2 border-google-blue border-t-transparent"></div>
+            <span class="text-google-grey font-medium">Finding businesses...</span>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoadingOverlay -->
+
+    <!-- @COMPONENT: ErrorToast -->
+    <div id="errorToast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-google-red text-white px-6 py-3 rounded-lg shadow-lg z-50 hidden" data-state="error">
+        <div class="flex items-center space-x-2">
+            <span class="material-icons">error</span>
+            <span data-bind="errorMessage" data-mock="true">Unable to process your search. Please try again.</span>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ErrorToast -->
+
+    <script>
+        (function() {
+            // TODO: Initialize Google Maps JavaScript API
+            // TODO: Implement OpenAI API integration for natural language processing
+            // TODO: Implement geolocation API for user positioning
+            // TODO: Implement web search integration for business discovery
+            
+            // Mobile responsive behavior
+            const resultsPanel = document.querySelector('.md\\:w-96');
+            const mapPanel = document.querySelector('.md\\:flex.flex-1');
+            
+            // Simulate search functionality
+            const searchInput = document.querySelector('input[type="text"]');
+            const searchButton = document.querySelector('button[data-event="click:handleSearch"]');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            
+            function simulateSearch() {
+                loadingOverlay.classList.remove('hidden');
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                    // TODO: Process search results and update UI
+                }, 2000);
+            }
+            
+            searchButton?.addEventListener('click', simulateSearch);
+            searchInput?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    simulateSearch();
+                }
+            });
+            
+            // Business selection interaction
+            const businessItems = document.querySelectorAll('[data-event="click:selectBusiness"]');
+            const businessCard = document.getElementById('selectedBusinessCard');
+            
+            businessItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    businessItems.forEach(i => i.classList.remove('bg-blue-50', 'border-l-4', 'border-google-blue'));
+                    item.classList.add('bg-blue-50', 'border-l-4', 'border-google-blue');
+                    
+                    // Show business info card on map
+                    businessCard?.classList.remove('hidden');
+                    // TODO: Center map on selected business location
+                });
+            });
+            
+            // Close business card
+            const closeButton = document.querySelector('[data-event="click:closeBusinessCard"]');
+            closeButton?.addEventListener('click', () => {
+                businessCard?.classList.add('hidden');
+                businessItems.forEach(i => i.classList.remove('bg-blue-50', 'border-l-4', 'border-google-blue'));
+            });
+            
+            // Map controls
+            const getCurrentLocationBtn = document.querySelector('[data-event="click:getCurrentLocation"]');
+            getCurrentLocationBtn?.addEventListener('click', () => {
+                // TODO: Get user's current location and center map
+                console.log('Getting current location...');
+            });
+            
+        })();
+    </script>
+</body>
+</html>

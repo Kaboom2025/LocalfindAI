@@ -1,0 +1,51 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Python Server",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/python/main.py",
+            "cwd": "${workspaceFolder}/python",
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/python"
+            },
+            "args": [],
+            "justMyCode": false,
+            "autoReload": {
+                "enable": true
+            }
+        },
+        {
+            "name": "Debug Python Server (No Reload)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/python/main.py",
+            "cwd": "${workspaceFolder}/python",
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/python",
+                "DEBUG_MODE": "true"
+            },
+            "args": [],
+            "justMyCode": false
+        },
+        {
+            "name": "Attach to Running Server",
+            "type": "debugpy",
+            "request": "attach",
+            "connect": {
+                "host": "localhost",
+                "port": 5678
+            },
+            "pathMappings": [
+                {
+                    "localRoot": "${workspaceFolder}/python",
+                    "remoteRoot": "."
+                }
+            ],
+            "justMyCode": false
+        }
+    ]
+}
